@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drivee Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+:root {
+  --bg:#f7f6f2; --sur:#ffffff; --sur2:#f9f8f5; --suroff:#f3f0ec;
+  --pri:#01696f; --pri-h:#0c4e54; --pri-bg:#e8f2f2;
+  --txt:#28251d; --muted:#7a7974; --faint:#bab9b4;
+  --brd:#d4d1ca; --div:#dcd9d5;
+  --sh-sm:0 1px 2px oklch(.2 .01 80/.06),0 4px 12px oklch(.2 .01 80/.05);
+  --sh-md:0 2px 4px oklch(.2 .01 80/.08),0 12px 32px oklch(.2 .01 80/.06);
+  --rad-sm:.375rem; --rad:.5rem; --rad-lg:.75rem; --rad-xl:1rem;
+  --tr:180ms cubic-bezier(.16,1,.3,1);
+  /* Type */
+  --xs:clamp(.75rem,.7rem + .25vw,.875rem);
+  --sm:clamp(.875rem,.8rem + .35vw,1rem);
+  --base:clamp(1rem,.95rem + .25vw,1.125rem);
+  --lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+  /* Space */
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.25rem;
+  --s6:1.5rem; --s8:2rem; --s10:2.5rem; --s12:3rem;
+}
+[data-theme=dark]{
+  --bg:#171614; --sur:#1c1b19; --sur2:#201f1d; --suroff:#1d1c1a;
+  --pri:#4f98a3; --pri-h:#227f8b; --pri-bg:#1e2e2f;
+  --txt:#cdccca; --muted:#797876; --faint:#5a5957;
+  --brd:#393836; --div:#262523;
+  --sh-sm:0 1px 2px oklch(0 0 0/.2),0 4px 12px oklch(0 0 0/.2);
+  --sh-md:0 2px 8px oklch(0 0 0/.3),0 12px 32px oklch(0 0 0/.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;font-size:var(--base);
+  color:var(--txt);background:var(--bg);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;height:100dvh}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--s5);height:52px;flex-shrink:0;
+  background:var(--sur);border-bottom:1px solid var(--brd);
+  box-shadow:var(--sh-sm);position:relative;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:var(--s2);font-weight:600;font-size:15px}
+.logo-icon{width:28px;height:28px;background:var(--pri);border-radius:var(--rad);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{color:#fff}
+.hdr-right{display:flex;gap:var(--s2);align-items:center}
+.icon-btn{display:flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:var(--rad);border:1px solid var(--brd);
+  background:transparent;color:var(--muted);cursor:pointer;
+  transition:color var(--tr),background var(--tr),border-color var(--tr)}
+.icon-btn:hover{background:var(--suroff);color:var(--txt)}
+.hdr-badge{
+  font-size:var(--xs);font-weight:500;color:var(--muted);
+  padding:2px var(--s3);border-radius:var(--rad-xl);
+  border:1px solid var(--brd);background:var(--sur2)
+}
+
+/* ── LAYOUT ── */
+.layout{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* ── SIDEBAR ── */
+nav.sidebar{
+  width:210px;flex-shrink:0;overflow-y:auto;
+  background:var(--sur);border-right:1px solid var(--brd);
+  display:flex;flex-direction:column;padding:var(--s4) var(--s3);gap:var(--s1)
+}
+.nav-section{font-size:var(--xs);font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint);padding:0 var(--s3);margin:var(--s4) 0 var(--s2)}
+.nav-section:first-child{margin-top:0}
+.nav-item{
+  display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3);
+  border-radius:var(--rad);color:var(--muted);font-size:var(--sm);
+  cursor:pointer;border:none;background:none;width:100%;text-align:left;
+  transition:color var(--tr),background var(--tr)
+}
+.nav-item:hover{background:var(--suroff);color:var(--txt)}
+.nav-item.active{background:var(--pri-bg);color:var(--pri);font-weight:500}
+.nav-item svg{flex-shrink:0;opacity:.8}
+.nav-div{height:1px;background:var(--div);margin:var(--s2) var(--s2)}
+
+/* ── CHAT ── */
+.chat-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#chat{
+  flex:1;overflow-y:auto;padding:var(--s6) var(--s5);
+  display:flex;flex-direction:column;gap:var(--s4);
+  scroll-behavior:smooth
+}
+#chat::-webkit-scrollbar{width:4px}
+#chat::-webkit-scrollbar-thumb{background:var(--brd);border-radius:2px}
+
+/* ── MESSAGES ── */
+.msg-row{display:flex;gap:var(--s3);max-width:780px;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg-row.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;letter-spacing:.02em
+}
+.av-bot{background:var(--pri-bg);color:var(--pri)}
+.av-user{background:var(--pri);color:#fff}
+.bubble{
+  padding:var(--s3) var(--s4);border-radius:var(--rad-lg);
+  line-height:1.65;font-size:var(--sm);max-width:580px
+}
+.bub-bot{background:var(--sur);border:1px solid var(--brd);
+  border-top-left-radius:var(--rad-sm);box-shadow:var(--sh-sm)}
+.bub-user{background:var(--pri);color:#fff;border-top-right-radius:var(--rad-sm)}
+.bub-err{background:color-mix(in oklab,var(--sur) 85%,red 15%);
+  border:1px solid color-mix(in oklab,var(--brd) 60%,red 40%);
+  color:color-mix(in oklab,var(--txt) 60%,red 40%)}
+.bub-hint{background:var(--sur2);border:1px solid var(--brd);
+  color:var(--muted);font-size:var(--xs)}
+
+/* ── DEBUG PANEL ── */
+.debug-block{
+  align-self:stretch;background:var(--suroff);border:1px solid var(--brd);
+  border-radius:var(--rad);overflow:hidden;font-size:var(--xs);font-family:monospace;
+  margin:var(--s2) 0
+}
+.debug-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:var(--s2) var(--s3);background:var(--sur);border-bottom:1px solid var(--brd)}
+.debug-hdr span{font-weight:600;color:var(--muted)}
+.debug-body{padding:var(--s3);max-height:120px;overflow:auto;
+  white-space:pre-wrap;word-break:break-all;color:var(--muted)}
+
+/* ── CHART BLOCK ── */
+.chart-block{
+  align-self:stretch;background:var(--sur);border:1px solid var(--brd);
+  border-radius:var(--rad-xl);overflow:visible;box-shadow:var(--sh-md);margin:var(--s2) 0
+}
+.chart-tabs{display:flex;gap:0;border-bottom:1px solid var(--brd);
+  padding:0 var(--s2);background:var(--sur2)}
+.chart-tab{
+  padding:var(--s3) var(--s4);font-size:var(--xs);font-weight:500;color:var(--muted);
+  cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;
+  transition:color var(--tr),border-color var(--tr);margin-bottom:-1px
+}
+.chart-tab:hover{color:var(--txt)}
+.chart-tab.active{color:var(--pri);border-bottom-color:var(--pri)}
+.chart-body{padding:var(--s3)}
+.chart-err{padding:var(--s8);text-align:center;color:var(--muted);font-size:var(--sm)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--brd);
+  margin:var(--s2) 0;font-size:var(--xs)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--sur2);font-weight:600;text-align:left;
+  padding:var(--s2) var(--s3);border-bottom:1px solid var(--brd);color:var(--muted);white-space:nowrap}
+td{padding:var(--s2) var(--s3);border-bottom:1px solid var(--div);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--suroff)}
+.tbl-note{font-size:var(--xs);color:var(--faint);padding:var(--s2) var(--s3);
+  border-top:1px solid var(--div)}
+
+/* ── TYPING ── */
+.typing{display:none;align-self:flex-start;gap:var(--s3)}
+.typing.show{display:flex}
+.typing-dots{display:flex;align-items:center;gap:var(--s1);
+  background:var(--sur);border:1px solid var(--brd);border-radius:var(--rad-lg);
+  border-top-left-radius:var(--rad-sm);padding:var(--s3) var(--s4)}
+.typing-dots b{width:5px;height:5px;border-radius:50%;background:var(--pri);
+  display:inline-block;animation:blink 1.2s ease-in-out infinite}
+.typing-dots b:nth-child(2){animation-delay:.2s}
+.typing-dots b:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ── INPUT BAR ── */
+.input-bar{
+  display:flex;align-items:flex-end;gap:var(--s3);
+  padding:var(--s4);background:var(--sur);border-top:1px solid var(--brd);
+  flex-shrink:0
+}
+#inp{
+  flex:1;resize:none;overflow:hidden;max-height:120px;
+  padding:var(--s3) var(--s4);border-radius:var(--rad-lg);
+  border:1px solid var(--brd);background:var(--suroff);color:var(--txt);
+  font-family:inherit;font-size:var(--sm);line-height:1.5;outline:none;
+  transition:border-color var(--tr),box-shadow var(--tr)
+}
+#inp:focus{border-color:var(--pri);
+  box-shadow:0 0 0 3px color-mix(in oklab,var(--pri) 12%,transparent)}
+#inp::placeholder{color:var(--faint)}
+.send-btn{
+  display:flex;align-items:center;justify-content:center;gap:var(--s2);
+  padding:var(--s3) var(--s5);border-radius:var(--rad-lg);
+  background:var(--pri);color:#fff;font-size:var(--sm);font-weight:500;
+  border:none;cursor:pointer;flex-shrink:0;white-space:nowrap;
+  transition:background var(--tr),opacity var(--tr)
+}
+.send-btn:hover{background:var(--pri-h)}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* responsive */
+@media(max-width:640px){nav.sidebar{display:none}#chat{padding:var(--s4)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    Drivee Analytics
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-badge" id="status-badge">●&nbsp;Онлайн</span>
+    <button class="icon-btn" id="debug-toggle" title="Показать/скрыть отладку">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    </button>
+    <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">
+      <svg id="th-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-section">Аналитика</div>
+    <button class="nav-item active">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Дашборд
+    </button>
+    <button class="nav-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Поездки
+    </button>
+    <button class="nav-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Водители
+    </button>
+    <button class="nav-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="9" height="9"/><rect x="13" y="2" width="9" height="9"/><rect x="13" y="13" width="9" height="9"/><rect x="2" y="13" width="9" height="9"/></svg>
+      Зоны
+    </button>
+    <div class="nav-div"></div>
+    <div class="nav-section">Система</div>
+    <button class="nav-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Настройки
+    </button>
+  </nav>
+
+  <div class="chat-wrap">
+    <div id="chat"></div>
+    <div class="typing" id="typing">
+      <div style="width:28px"></div>
+      <div class="typing-dots"><b></b><b></b><b></b></div>
+    </div>
+    <div class="input-bar">
+      <textarea id="inp" rows="1"
+        placeholder="Опишите, что хотите узнать по данным о поездках…"></textarea>
+      <button class="send-btn" id="send">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Отправить
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ── theme ── */
+const root = document.documentElement;
+let theme = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+root.setAttribute('data-theme', theme);
+document.getElementById('theme-btn').addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', theme);
+  document.getElementById('th-ic').innerHTML = theme === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+});
+
+/* ── debug mode ── */
+let debugMode = false;
+document.getElementById('debug-toggle').addEventListener('click', () => {
+  debugMode = !debugMode;
+  document.getElementById('debug-toggle').style.color = debugMode ? 'var(--pri)' : '';
+});
+
+/* ── state ── */
+const chatEl = document.getElementById('chat');
+const inp    = document.getElementById('inp');
+const sendBtn= document.getElementById('send');
+const typing = document.getElementById('typing');
+const uid    = 'u-' + Math.random().toString(36).slice(2);
+
+/* ── helpers ── */
+function scrollDown(){
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      chatEl.scrollTop = chatEl.scrollHeight;
+      setTimeout(()=>{ chatEl.scrollTop = chatEl.scrollHeight; }, 300);
+    });
+  });
+}
+
+function mkRow(who){
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + who;
+  const av = document.createElement('div');
+  av.className = 'avatar ' + (who==='bot'?'av-bot':'av-user');
+  av.textContent = who==='bot' ? 'DA' : 'Вы';
+  row.appendChild(av);
+  return {row, av};
+}
+
+function addMsg(text, who, cls=''){
+  const {row} = mkRow(who);
+  const bub = document.createElement('div');
+  bub.className = 'bubble ' + (who==='bot' ? 'bub-bot' : 'bub-user') + (cls ? ' '+cls : '');
+  bub.textContent = text;
+  row.appendChild(bub);
+  chatEl.appendChild(row);
+  scrollDown();
+  return bub;
+}
+
+function addDebug(title, obj){
+  if (!debugMode) return;
+  const block = document.createElement('div');
+  block.className = 'debug-block';
+  block.innerHTML = `<div class="debug-hdr">
+    <span>🐛 ${title}</span>
+    <button class="icon-btn" onclick="this.closest('.debug-block').remove()" style="width:22px;height:22px;font-size:11px">✕</button>
+  </div>
+  <div class="debug-body">${JSON.stringify(obj, null, 2)}</div>`;
+  chatEl.appendChild(block);
+  scrollDown();
+}
+
+/* ── parseFigJson: handles both string and already-parsed object ── */
+function parseFigJson(raw){
+  if (!raw) return null;
+  if (typeof raw === 'object') return raw;   // already parsed by fetch JSON
+  if (typeof raw === 'string'){
+    // replace JS non-finite tokens that JSON.parse rejects
+    const cleaned = raw.replace(/\bNaN\b/g, 'null')
+                        .replace(/\bInfinity\b/g, 'null')
+                        .replace(/-Infinity\b/g, 'null');
+    try { return JSON.parse(cleaned); }
+    catch(e){
+      console.error('[drivee] parseFigJson string parse failed:', e.message, raw.slice(0,120));
+      return null;
+    }
+  }
+  return null;
+}
+
+/* ── renderChart ── */
+function renderPane(body, chart){
+  body.innerHTML = '';
+  const pd = parseFigJson(chart && chart.fig_json);
+  if (!pd){
+    body.innerHTML = '<div class="chart-err">⚠️ fig_json не удалось разобрать.<br>Проверьте консоль браузера (F12) и консоль сервера.</div>';
+    if (debugMode) addDebug('fig_json raw (first 300 chars)', String(chart&&chart.fig_json).slice(0,300));
+    return;
+  }
+
+  const isDark = root.getAttribute('data-theme')==='dark';
+  const bg  = isDark ? '#1c1b19' : '#ffffff';
+  const fc  = isDark ? '#cdccca' : '#28251d';
+  const gc  = isDark ? '#393836' : '#d4d1ca';
+
+  const layout = Object.assign({}, pd.layout||{}, {
+    paper_bgcolor: bg, plot_bgcolor: bg, autosize: true,
+    font: { family:'Inter,system-ui,sans-serif', size:12, color:fc },
+    xaxis: Object.assign({}, (pd.layout||{}).xaxis||{}, { gridcolor:gc, zerolinecolor:gc, tickfont:{color:fc} }),
+    yaxis: Object.assign({}, (pd.layout||{}).yaxis||{}, { gridcolor:gc, zerolinecolor:gc, tickfont:{color:fc} }),
+    margin: Object.assign({ l:58, r:20, t:44, b:72 }, (pd.layout||{}).margin||{}),
+    title: Object.assign({}, (pd.layout||{}).title||{}, { font:{ color:fc, size:13 } }),
+  });
+
+  const div = document.createElement('div');
+  div.style.cssText = 'width:100%;height:380px';
+  body.appendChild(div);
+
+  if (debugMode) addDebug('Plotly data (traces count)', { traces: (pd.data||[]).length, first_x: (pd.data||[{}])[0].x&&pd.data[0].x.slice(0,3), first_y: (pd.data||[{}])[0].y&&pd.data[0].y.slice(0,3) });
+
+  Plotly.newPlot(div, pd.data||[], layout, {
+    responsive:true, displayModeBar:true, displaylogo:false,
+    modeBarButtonsToRemove:['sendDataToCloud','lasso2d','select2d'],
+  }).then(()=>{
+    console.log('[drivee] Plotly rendered:', chart.title);
+    setTimeout(()=>{
+      try { Plotly.Plots.resize(div); } catch(_){}
+      scrollDown();
+    }, 100);
+  }).catch(e=>{
+    console.error('[drivee] Plotly.newPlot error:', e);
+    body.innerHTML = `<div class="chart-err">Plotly ошибка: ${e.message}</div>`;
+    if (debugMode) addDebug('Plotly error', { message: e.message, stack: e.stack&&e.stack.slice(0,300) });
+  });
+}
+
+function addChart(charts){
+  if (!charts || !charts.length){
+    addMsg('Сервер не вернул данные для графика. Включите режим отладки (кнопка ⊙ в шапке) и повторите запрос.', 'bot', 'bub-err');
+    return;
+  }
+  const block = document.createElement('div');
+  block.className = 'chart-block';
+
+  if (charts.length > 1){
+    const tabs = document.createElement('div');
+    tabs.className = 'chart-tabs';
+    charts.forEach((c,i)=>{
+      const t = document.createElement('button');
+      t.className = 'chart-tab'+(i===0?' active':'');
+      t.textContent = c.title||'Вариант '+(i+1);
+      t.dataset.i = i;
+      tabs.appendChild(t);
+    });
+    block.appendChild(tabs);
+    tabs.addEventListener('click', e=>{
+      const btn = e.target.closest('.chart-tab');
+      if(!btn) return;
+      tabs.querySelectorAll('.chart-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPane(block.querySelector('.chart-body'), charts[+btn.dataset.i]);
+    });
+  }
+
+  const body = document.createElement('div');
+  body.className = 'chart-body';
+  block.appendChild(body);
+  chatEl.appendChild(block);
+  renderPane(body, charts[0]);
+  scrollDown();
+}
+
+function addTable(rows){
+  if(!rows||!rows.length) return;
+  const keys = Object.keys(rows[0]);
+  let h = '<div class="tbl-wrap"><table><thead><tr>';
+  keys.forEach(k=>{ h+=`<th>${k}</th>`; });
+  h+='</tr></thead><tbody>';
+  const shown = rows.slice(0,200);
+  shown.forEach(r=>{ h+='<tr>'; keys.forEach(k=>{ h+=`<td>${r[k]??''}</td>`; }); h+='</tr>'; });
+  h+='</tbody></table>';
+  if(rows.length>200) h+=`<div class="tbl-note">Показано 200 из ${rows.length} строк</div>`;
+  h+='</div>';
+  const wrap = document.createElement('div');
+  wrap.innerHTML = h;
+  chatEl.appendChild(wrap.firstChild);
+  scrollDown();
+}
+
+/* ── send ── */
+async function send(){
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value=''; inp.style.height='auto';
+  addMsg(text, 'user');
+  sendBtn.disabled=true;
+  typing.classList.add('show');
+  scrollDown();
+
+  let data;
+  try{
+    const resp = await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ userId:uid, message:text }),
+    });
+    data = await resp.json();
+    typing.classList.remove('show');
+
+    if(debugMode) addDebug('API response', {
+      status: resp.status,
+      type: data.type,
+      charts_count: (data.charts||[]).length,
+      rows_count: (data.rows||[]).length,
+      charts_titles: (data.charts||[]).map(c=>c.title),
+      fig_json_types: (data.charts||[]).map(c=>typeof c.fig_json),
+      fig_json_sample: (data.charts||[]).map(c=>String(c.fig_json).slice(0,80)),
+    });
+
+    if(!resp.ok){
+      addMsg('Ошибка сервера '+resp.status+': '+(data.detail||data.message||''), 'bot', 'bub-err');
+    } else if(data.type==='clarification_required'||data.type==='need_confirmation'){
+      addMsg(data.message, 'bot');
+    } else if(data.type==='confirmed'){
+      addMsg(data.message||'График готов.', 'bot');
+      addChart(data.charts||[]);
+      if(data.rows&&data.rows.length) addTable(data.rows);
+      setTimeout(()=>addMsg('Можете задать следующий вопрос.','bot','bub-hint'), 400);
+    } else if(data.type==='confirmed_but_sql_failed'){
+      addMsg('Не удалось выполнить SQL: '+(data.sql_error||'неизвестная ошибка'),'bot','bub-err');
+      if(data.sql) addMsg('SQL: '+data.sql,'bot','bub-hint');
+    } else {
+      addMsg(data.message||JSON.stringify(data),'bot');
+    }
+  } catch(e){
+    typing.classList.remove('show');
+    addMsg('Ошибка соединения: '+e.message,'bot','bub-err');
+    console.error('[drivee] fetch error:', e);
+  }
+  sendBtn.disabled=false;
+  inp.focus();
+}
+
+sendBtn.addEventListener('click', send);
+inp.addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
+inp.addEventListener('input', ()=>{ inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,120)+'px'; });
+
+/* ── welcome ── */
+addMsg('Привет! Опишите, что хотите узнать по данным о поездках. Например: «Среднее число поездок по месяцам за последние 2 года в виде столбчатой диаграммы».', 'bot');
+})();
+</script>
+</body>
+</html>
